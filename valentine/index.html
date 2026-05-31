@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Final Birthday Surprise 🎂</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  overflow:hidden;
+  color:white;
+}
+
+/* FIREWORK CANVAS */
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  pointer-events:none;
+}
+
+/* CARD */
+.card{
+  background:rgba(255,255,255,0.25);
+  backdrop-filter:blur(15px);
+  padding:25px;
+  border-radius:25px;
+  width:90%;
+  max-width:500px;
+  text-align:center;
+  box-shadow:0 25px 45px rgba(0,0,0,0.3);
+  z-index:2;
+}
+
+/* BUTTONS */
+button{
+  padding:10px 18px;
+  border:none;
+  border-radius:20px;
+  cursor:pointer;
+  margin:5px;
+  font-size:1rem;
+}
+
+.yes{
+  background:#ff4081;
+  color:white;
+}
+
+/* INPUT */
+input{
+  padding:10px;
+  border-radius:15px;
+  border:none;
+  outline:none;
+}
+
+/* CHAT */
+.chat{
+  text-align:left;
+  background:rgba(255,255,255,0.15);
+  padding:10px;
+  border-radius:15px;
+  margin:8px 0;
+}
+
+/* PHOTO FRAME */
+.photo-frame{
+  width:320px;
+  background:#111;
+  padding:15px;
+  border-radius:20px;
+  margin:auto;
+  position:relative;
+  box-shadow:0 20px 40px rgba(0,0,0,0.6);
+  overflow:hidden;
+}
+
+.photo-frame img{
+  width:100%;
+  height:420px;
+  object-fit:cover;
+  border-radius:15px;
+}
+
+.frame-title{
+  margin-top:10px;
+  font-size:1.4rem;
+  color:#fff;
+  font-family:cursive;
+}
+
+/* LIGHTS */
+.frame-lights span{
+  position:absolute;
+  width:10px;
+  height:10px;
+  background:gold;
+  border-radius:50%;
+  box-shadow:0 0 10px gold;
+  animation:blink 1s infinite alternate;
+}
+
+@keyframes blink{
+  from{opacity:0.4;}
+  to{opacity:1;}
+}
+
+/* CAKE */
+#cake{
+  font-size:5rem;
+  cursor:pointer;
+}
+
+/* CANDLES */
+.candle{
+  font-size:2rem;
+  margin:5px;
+  cursor:pointer;
+}
+
+/* FLOWERS */
+.flower{
+  position:absolute;
+  font-size:25px;
+  animation:fall 4s linear forwards;
+}
+
+@keyframes fall{
+  to{
+    transform:translateY(100vh) rotate(360deg);
+    opacity:0;
+  }
+}
+
+/* CONFETTI */
+.confetti{
+  position:absolute;
+  width:10px;
+  height:10px;
+  top:0;
+  animation:fall2 3s linear infinite;
+}
+
+@keyframes fall2{
+  to{
+    transform:translateY(100vh) rotate(360deg);
+  }
+}
+
+/* TEDDY */
+.teddy{
+  font-size:6rem;
+  animation:pop 1s ease;
+}
+
+@keyframes pop{
+  from{transform:scale(0);}
+  to{transform:scale(1);}
+}
+
+/* GIFTS */
+.gift-container{
+  display:flex;
+  justify-content:center;
+  gap:30px;
+  margin-top:20px;
+}
+
+.gift-box{
+  font-size:5rem;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.gift-box:hover{
+  transform:scale(1.1);
+}
+
+/* MUSIC BUTTON */
+#musicBtn{
+  position:fixed;
+  top:20px;
+  right:20px;
+  z-index:999;
+  background:#ff4081;
+  color:white;
+  border:none;
+  padding:12px 16px;
+  border-radius:50px;
+  cursor:pointer;
+  box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+</style>
+</head>
+
+<body>
+
+<!-- FIREWORKS -->
+<canvas id="fireworks"></canvas>
+
+<!-- MUSIC -->
+<audio id="music" loop>
+  <source src="music/nastelbom-happy-birthday-495860 (1).mp3" type="audio/mpeg">
+</audio>
+
+<!-- MUSIC BUTTON -->
+<button id="musicBtn" onclick="toggleMusic()">🎵 Music</button>
+
+<!-- MAIN CARD -->
+<div class="card" id="mainCard">
+
+<h1>🎉 Birthday Surprise 🎉</h1>
+
+<input id="nameInput" placeholder="Enter name">
+
+<br><br>
+
+<button class="yes" onclick="start()">Start 🎵</button>
+
+</div>
+
+<script>
+
+let name="";
+
+const mainCard=document.getElementById("mainCard");
+
+/* FIREWORKS */
+const canvas=document.getElementById("fireworks");
+
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+
+canvas.height=window.innerHeight;
+
+let particles=[];
+
+function createFirework(x,y){
+
+  for(let i=0;i<60;i++){
+
+    particles.push({
+
+      x:x,
+      y:y,
+      speed:Math.random()*5+2,
+      angle:Math.random()*2*Math.PI,
+      radius:2,
+      color:`hsl(${Math.random()*360},100%,50%)`,
+      life:100
+
+    });
+
+  }
+
+}
+
+function animateFireworks(){
+
+  ctx.fillStyle="rgba(0,0,0,0.1)";
+
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  particles.forEach((p,i)=>{
+
+    p.x+=Math.cos(p.angle)*p.speed;
+
+    p.y+=Math.sin(p.angle)*p.speed;
+
+    p.life--;
+
+    ctx.beginPath();
+
+    ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+
+    ctx.fillStyle=p.color;
+
+    ctx.fill();
+
+    if(p.life<=0){
+
+      particles.splice(i,1);
+
+    }
+
+  });
+
+  requestAnimationFrame(animateFireworks);
+
+}
+
+animateFireworks();
+
+/* LAUNCH FIREWORKS */
+function launchFireworks(){
+
+  for(let i=0;i<5;i++){
+
+    setTimeout(()=>{
+
+      createFirework(
+
+        Math.random()*canvas.width,
+
+        Math.random()*canvas.height/2
+
+      );
+
+    },i*300);
+
+  }
+
+}
+
+/* START */
+function start(){
+
+  let music=document.getElementById("music");
+
+  music.volume=0.7;
+
+  music.play().catch(()=>{});
+
+  name=document.getElementById("nameInput").value || "Dear";
+
+  launchFireworks();
+
+  chat();
+
+}
+
+/* MUSIC TOGGLE */
+function toggleMusic(){
+
+  let music=document.getElementById("music");
+
+  if(music.paused){
+
+    music.play();
+
+    document.getElementById("musicBtn").innerHTML="🎵 Music";
+
+  }else{
+
+    music.pause();
+
+    document.getElementById("musicBtn").innerHTML="🔇 Muted";
+
+  }
+
+}
+
+/* CHAT */
+function chat(){
+
+  mainCard.innerHTML=`
+
+  <div class="chat">👤 Friend: Hey ${name} 👋</div>
+
+  <div class="chat">💖 Me: Today is your special day 🎂</div>
+
+  <button class="yes" onclick="typing()">Continue ➡</button>
+
+  `;
+
+}
+
+/* TYPING */
+function typing(){
+
+  mainCard.innerHTML=`<h2 id="text"></h2>`;
+
+  let msg=`Happy Birthday ${name}! 🎂 You are truly special 💖 Happy Birthday my love ❤️ You are my everything 💫💖 Happy Birthday, my favorite person. You are the reason behind so many of my happiest moments. I hope your day is as beautiful as your heart. 🌹 Happy Birthday to someone truly amazing. I hope this year brings you peace, success, beautiful memories, and endless reasons to smile. You deserve all the happiness in the world because you make everyone around you happier just by being there. Stay blessed and keep shining always. 🎉💖`;
+
+  let i=0;
+
+  function type(){
+
+    if(i<msg.length){
+
+      document.getElementById("text").innerHTML+=msg[i];
+
+      i++;
+
+      setTimeout(type,50);
+
+    }else{
+
+      setTimeout(showImage,700);
+
+    }
+
+  }
+
+  type();
+
+}
+
+/* PHOTO FRAME */
+function showImage(){
+
+  mainCard.innerHTML=`
+
+  <h2>📸 Special Memory</h2>
+
+  <div class="photo-frame">
+
+    <div class="frame-lights">
+
+      <span style="top:7px;left:7px"></span>
+      <span style="top:7px;right:7px"></span>
+      <span style="bottom:7px;left:7px"></span>
+      <span style="bottom:7px;right:7px"></span>
+      <span style="top:50%;left:5px"></span>
+      <span style="top:50%;right:5px"></span>
+      <span style="top:5px;left:50%"></span>
+      <span style="bottom:5px;left:50%"></span>
+
+    </div>
+
+    <img src="image/baba.png">
+    <div class="frame-title">
+
+      Birthday Girl 💖
+
+    </div>
+
+  </div>
+
+  <br>
+
+  <button class="yes" onclick="candles()">Next 🎂</button>
+
+  `;
+
+}
+
+
+
+/* CANDLES */
+function candles(){
+
+  mainCard.innerHTML=`
+
+  <h2>🎂 Blow the Candles</h2>
+
+  <div>
+
+    <span class="candle" onclick="blow(this)">🕯️</span>
+
+    <span class="candle" onclick="blow(this)">🕯️</span>
+
+    <span class="candle" onclick="blow(this)">🕯️</span>
+
+  </div>
+
+  `;
+
+}
+
+function blow(c){
+
+  c.innerText="💨";
+
+  c.style.opacity="0.2";
+
+  if(document.querySelectorAll(".candle:not([style*='opacity'])").length===0){
+
+    setTimeout(cake,500);
+
+  }
+
+}
+
+/* CAKE */
+function cake(){
+
+  mainCard.innerHTML=`
+
+  <h2>🎂 Cake Time</h2>
+
+  <div id="cake" onclick="cutCake()">🎂</div>
+
+  <p>Click cake</p>
+
+  `;
+
+}
+
+function cutCake(){
+
+  confetti();
+
+  launchFireworks();
+
+  mainCard.innerHTML=`
+
+  <h2>🍰 Cake Cut!</h2>
+
+  <button class="yes" onclick="gift()">Open Gifts 🎁</button>
+
+  `;
+
+}
+
+/* GIFTS */
+function gift(){
+
+  mainCard.innerHTML=`
+
+  <h2>🎁 Choose Your Gift</h2>
+
+  <div class="gift-container">
+
+    <div class="gift-box" onclick="openGift()">
+
+      🎁
+
+      <p style="font-size:1rem">Teddy Gift</p>
+
+    </div>
+
+    <div class="gift-box" onclick="openSecondGift()">
+
+      🎀
+
+      <p style="font-size:1rem">Special Surprise</p>
+
+    </div>
+
+  </div>
+
+  `;
+
+}
+
+/* FIRST GIFT */
+function openGift(){
+
+  flowers();
+
+  launchFireworks();
+
+  mainCard.innerHTML=`
+
+  <h2>💖 Surprise Gift!</h2>
+
+  <div class="teddy">🧸</div>
+
+  <p>${name}, this teddy is for you 💖</p>
+
+  <h3>🎉 Happy Birthday my lovely cutie pie 🎉</h3>
+
+  `;
+
+}
+
+/* SECOND GIFT */
+function openSecondGift(){
+
+  confetti();
+
+  flowers();
+
+  launchFireworks();
+
+  mainCard.innerHTML=`
+
+  <h2>💌 Special Surprise</h2>
+
+  <div style="font-size:5rem">💖</div>
+
+  <p style="font-size:1.2rem;line-height:1.8">
+
+    Happy Birthday ${name}! 🎂 <br>
+
+    May your smile always shine like stars ✨ Happy Birthday to the most precious person in my life. 💖
+You are not just someone special to me, you are a part of my happiness, my peace, and my best memories. No words can truly explain how thankful I am to have you in my life. <br>
+
+    Stay happy forever 💕
+
+  </p>
+
+  <div style="font-size:4rem">🌹🧸🍫</div>
+
+  `;
+
+}
+
+/* FLOWERS */
+function flowers(){
+
+  for(let i=0;i<60;i++){
+
+    let f=document.createElement("div");
+
+    f.className="flower";
+
+    f.innerText="🌸";
+
+    f.style.left=Math.random()*100+"%";
+
+    document.body.appendChild(f);
+
+    setTimeout(()=>f.remove(),5000);
+
+  }
+
+}
+
+/* CONFETTI */
+function confetti(){
+
+  for(let i=0;i<60;i++){
+
+    let c=document.createElement("div");
+
+    c.className="confetti";
+
+    c.style.left=Math.random()*100+"%";
+
+    c.style.background=`hsl(${Math.random()*360},100%,50%)`;
+
+    document.body.appendChild(c);
+
+    setTimeout(()=>c.remove(),4000);
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>
